@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FitStreak: log daily movement, track weekly active minutes and keep your streak going.">
+  <title>FitStreak</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div>
+        <h1>🔥 FitStreak</h1>
+        <p class="tag">Make your daily movement visible.</p>
+      </div>
+      <button type="button" class="btn theme-btn" id="theme-toggle" aria-pressed="false">🌙 Dark mode</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- F6: Smart alerts -->
+    <section aria-labelledby="alerts-h">
+      <h2 id="alerts-h" class="sr-only">Alerts</h2>
+      <div id="alerts" class="alerts" aria-live="polite"></div>
+    </section>
+
+    <!-- F5: Dashboard -->
+    <section class="card" aria-labelledby="dash-h">
+      <h2 id="dash-h">This week <span class="muted small">(last 7 days, incl. today)</span></h2>
+
+      <div class="stats">
+        <div class="stat"><span class="num" id="stat-total">0</span><span class="lbl">active minutes</span></div>
+        <div class="stat"><span class="num" id="stat-days">0</span><span class="lbl">active days (of 7)</span></div>
+        <div class="stat"><span class="num" id="stat-streak">0</span><span class="lbl">day streak</span></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-head">
+          <strong>Weekly goal progress</strong>
+          <span id="progress-text" class="muted">0 / 300 min</span>
+        </div>
+        <div class="bar" id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progress towards weekly goal">
+          <div class="bar-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <form id="goal-form" class="goal-form" novalidate>
+        <label for="goal-input">Active minutes per week (goal)</label>
+        <div class="row">
+          <input id="goal-input" type="number" inputmode="numeric" min="1" max="10080" step="1" required>
+          <button type="submit" class="btn">Set goal</button>
+        </div>
+        <p class="error" id="goal-error" role="alert"></p>
+      </form>
+
+      <h3>Badges &amp; milestones</h3>
+      <div id="badges" class="badges"></div>
+
+      <div class="charts-grid">
+        <div>
+          <h3>Minutes by activity <span class="muted small">(last 7 days)</span></h3>
+          <div id="chart" class="chart" role="img" aria-label="Bar chart of minutes by activity type"></div>
+        </div>
+        <div>
+          <h3>Minutes by day <span class="muted small">(last 7 days)</span></h3>
+          <div id="daily-chart" class="chart" role="img" aria-label="Bar chart of minutes per day over the last 7 days"></div>
+        </div>
+      </div>
+
+      <div class="coach-box">
+        <h3>🧭 Activity coach</h3>
+        <ul id="coach-tips" class="coach-list"></ul>
+      </div>
+    </section>
+
+    <!-- F1: Add / edit entry -->
+    <section class="card" aria-labelledby="form-h">
+      <h2 id="form-h">Log activity</h2>
+
+      <div class="timer-box" aria-label="Workout timer">
+        <div class="timer-top">
+          <span class="muted small">Workout timer</span>
+          <strong id="timer-display" class="timer-clock">00:00</strong>
+        </div>
+        <div class="row timer-actions">
+          <button type="button" class="btn small" id="timer-start">Start</button>
+          <button type="button" class="btn small" id="timer-reset">Reset</button>
+          <button type="button" class="btn small primary" id="timer-apply">Fill minutes</button>
+        </div>
+        <p id="timer-status" class="muted small timer-note"></p>
+      </div>
+
+      <form id="entry-form" novalidate>
+        <div class="field">
+          <label for="f-date">Date</label>
+          <input id="f-date" type="date" required>
+          <p class="error" id="err-date" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-activity">Activity</label>
+          <select id="f-activity" required></select>
+          <p class="error" id="err-activity" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-minutes">Minutes</label>
+          <input id="f-minutes" type="number" inputmode="numeric" min="1" max="1440" step="1" placeholder="e.g. 30" required>
+          <p class="error" id="err-minutes" role="alert"></p>
+        </div>
+
+        <fieldset class="field">
+          <legend>Energy after (1 = drained, 5 = great)</legend>
+          <div class="energy" id="f-energy"></div>
+          <p class="error" id="err-energy" role="alert"></p>
+        </fieldset>
+
+        <div class="row">
+          <button type="submit" class="btn primary" id="submit-btn">Add entry</button>
+          <button type="button" class="btn" id="cancel-btn" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- F2 + F4: History with filters -->
+    <section class="card" aria-labelledby="hist-h">
+      <h2 id="hist-h">History</h2>
+
+      <div class="filters">
+        <div class="field">
+          <label for="flt-search">Search</label>
+          <input id="flt-search" type="search" placeholder="Search activity…">
+        </div>
+        <div class="field">
+          <label for="flt-activity">Activity</label>
+          <select id="flt-activity"></select>
+        </div>
+        <div class="field">
+          <label for="flt-from">From</label>
+          <input id="flt-from" type="date">
+        </div>
+        <div class="field">
+          <label for="flt-to">To</label>
+          <input id="flt-to" type="date">
+        </div>
+      </div>
+      <div class="row between">
+        <span id="hist-count" class="muted small"></span>
+        <button type="button" class="link" id="clear-filters">Clear filters</button>
+      </div>
+
+      <ul id="history" class="history"></ul>
+    </section>
+
+    <section class="card demo">
+      <h2>Data &amp; backup</h2>
+      <p class="muted small">Fictional sample data for testing. Everything stays in your browser.</p>
+      <div class="row">
+        <button type="button" class="btn" id="sample-btn">Load sample data</button>
+        <button type="button" class="btn" id="export-btn">Export JSON</button>
+        <label class="btn import-label" for="import-file">Import JSON</label>
+        <input id="import-file" type="file" accept="application/json,.json" class="sr-only">
+        <button type="button" class="btn danger" id="clear-btn">Delete all entries</button>
+      </div>
+      <p id="data-msg" class="muted small data-msg" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer>FitStreak · data is stored only in this browser (localStorage)</footer>
+  <script src="app.js"></script>
+</body>
+</html>
